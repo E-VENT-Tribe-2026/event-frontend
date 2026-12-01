@@ -78,4 +78,50 @@ describe('EventDetailsPage: removed events (#327)', () => {
     expect(await screen.findByText('Event not found')).toBeInTheDocument();
     expect(screen.queryByTestId('event-removed-note')).not.toBeInTheDocument();
   });
+
+  it('keeps showing a just-opened event when the API 404s', async () => {
+    stubEvent(404, { detail: 'Event not found' });
+    render(
+      <MemoryRouter
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        initialEntries={[
+          {
+            pathname: '/event/evt-1',
+            state: {
+              event: {
+                id: 'evt-1',
+                title: 'AI Created Night',
+                description: '',
+                category: 'Music',
+                date: '2030-01-01',
+                time: '20:00',
+                location: 'Berlin',
+                lat: 0,
+                lng: 0,
+                budget: 0,
+                participantsLimit: 10,
+                participants: [],
+                image: '',
+                organizer: 'Org',
+                organizerId: 'org',
+                organizerAvatar: '',
+                isPrivate: false,
+                isDraft: false,
+                requiresApproval: false,
+                reviews: [],
+                reports: [],
+                collaborators: [],
+              },
+            },
+          },
+        ]}
+      >
+        <Routes>
+          <Route path="/event/:id" element={<EventDetailsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'AI Created Night' })).toBeInTheDocument();
+    expect(screen.queryByText('Event not found')).not.toBeInTheDocument();
+  });
 });

@@ -308,9 +308,17 @@ export default function EventDetailsPage() {
         }
         if ((err as { status?: number })?.status === 404) {
           if (!cancelled) {
-            setApiNotFound(true);
-            setApiEvent(null);
-            setApiEventStatus(null);
+            const fromRoute = (location.state as { event?: EventItem } | null)?.event;
+            const fromLocal = getEvents().find((row) => row.id === id) ?? null;
+            const known = fromRoute?.id === id ? fromRoute : fromLocal;
+            if (known) {
+              setApiEvent(known);
+              setApiNotFound(false);
+            } else {
+              setApiNotFound(true);
+              setApiEvent(null);
+              setApiEventStatus(null);
+            }
           }
           return;
         }
@@ -324,7 +332,7 @@ export default function EventDetailsPage() {
     })();
 
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, location.state]);
 
   useEffect(() => {
     if (!useApiParticipation) {

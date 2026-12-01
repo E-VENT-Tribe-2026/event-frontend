@@ -35,6 +35,21 @@ type Block =
   | { type: 'blockquote'; text: string }
   | { type: 'paragraph'; text: string };
 
+function eventPageLink(url: string): string | null {
+  try {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+    const parsed = new URL(url, origin);
+    const match = parsed.pathname.match(/^\/events?\/([^/]+)\/?$/i);
+    if (!match) return null;
+    const relative = url.startsWith('/') || url.startsWith('#');
+    const sameOrigin = parsed.origin === origin;
+    if (!relative && !sameOrigin) return null;
+    return `/event/${match[1]}`;
+  } catch {
+    return null;
+  }
+}
+
 function parseMarkdownBlocks(rawText: string): Block[] {
   const lines = rawText.replace(/\r\n/g, '\n').split('\n');
   const blocks: Block[] = [];
@@ -225,14 +240,15 @@ export function renderInline(text: string): React.ReactNode[] {
 
     if (linkText && linkUrl) {
       // Safe URL check: ignore javascript: or data:
+      const eventLink = eventPageLink(linkUrl);
       const isInternal = linkUrl.startsWith('/') || linkUrl.startsWith('#');
       const isSafeExternal = /^https?:\/\//i.test(linkUrl) || /^mailto:/i.test(linkUrl);
 
-      if (isInternal) {
+      if (eventLink || isInternal) {
         result.push(
           <Link
             key={match.index}
-            to={linkUrl}
+            to={eventLink || linkUrl}
             className="text-primary hover:text-accent font-medium underline underline-offset-2 transition-colors inline-flex items-center gap-0.5"
           >
             {linkText}

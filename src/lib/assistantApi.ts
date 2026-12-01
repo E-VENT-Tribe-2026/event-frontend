@@ -1,10 +1,48 @@
 import { getApiUrl } from './api';
 import { API_ENDPOINTS } from './apiUrls';
 import { getAuthToken, notifyAuthExpired } from './auth';
-import { addEvent, getCurrentUser } from './storage';
+import { addEvent, getCurrentUser, type EventItem } from './storage';
 import { getCategoryBanner } from './categoryBanners';
 import { getGeneratedAvatarUrl } from './avatars';
-import { invalidateEvents } from './queries';
+import { localDateTimeParts } from './eventTime';
+import { prependCreatedEvent } from './queries';
+import { setCacheEntry, TTL } from './queryCache';
+
+export function eventPagePath(eventId: string): string {
+  return `/event/${encodeURIComponent(eventId)}`;
+}
+
+export function assistantEventToItem(event: AssistantEventItem): EventItem {
+  const start = event.start_datetime ? new Date(event.start_datetime) : null;
+  const parts =
+    start && !Number.isNaN(start.getTime()) ? localDateTimeParts(start) : { date: '', time: '' };
+  const banner = getCategoryBanner(event.category || 'Other');
+  return {
+    id: event.id,
+    title: event.title || 'Event',
+    description: event.description || '',
+    category: event.category || 'Other',
+    date: parts.date,
+    time: parts.time,
+    location: event.location_name || '',
+    lat: event.latitude ?? 0,
+    lng: event.longitude ?? 0,
+    budget: typeof event.cost === 'number' ? event.cost : 0,
+    participantsLimit: typeof event.max_capacity === 'number' ? event.max_capacity : 0,
+    participants: [],
+    image: banner,
+    organizer: event.created_by || '',
+    organizerId: event.created_by || '',
+    organizerAvatar: getGeneratedAvatarUrl(event.created_by || event.id || 'organizer'),
+    status: event.status,
+    isPrivate: false,
+    isDraft: false,
+    requiresApproval: false,
+    reviews: [],
+    reports: [],
+    collaborators: [],
+  };
+}
 
 export interface AssistantChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -717,39 +755,50 @@ export async function publishDraftEvent(
   const createdTime = `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`;
   const finalId = eventId || crypto.randomUUID();
 
+  const createdItem: EventItem = {
+    id: finalId,
+    title: payload.title,
+    description: payload.description,
+    category: payload.category,
+    date: createdDate,
+    time: createdTime,
+    location: payload.location_name,
+    lat: payload.latitude,
+    lng: payload.longitude,
+    budget: payload.cost,
+    participantsLimit: payload.max_capacity,
+    participants: [],
+    image: banner,
+    organizer: user?.name || user?.username || 'Organizer',
+    organizerId: user?.id || 'current_user',
+    organizerAvatar: user?.avatar || getGeneratedAvatarUrl(user?.id || 'current_user'),
+    isPrivate: false,
+    requiresApproval: false,
+    isDraft: false,
+    reviews: [],
+    reports: [],
+    collaborators: [],
+  };
+
   try {
-    addEvent({
-      id: finalId,
-      title: payload.title,
-      description: payload.description,
-      category: payload.category,
-      date: createdDate,
-      time: createdTime,
-      location: payload.location_name,
-      lat: payload.latitude,
-      lng: payload.longitude,
-      budget: payload.cost,
-      participantsLimit: payload.max_capacity,
-      participants: [],
-      image: banner,
-      organizer: user?.name || user?.username || 'Organizer',
-      organizerId: user?.id || 'current_user',
-      organizerAvatar: user?.avatar || getGeneratedAvatarUrl(user?.id || 'current_user'),
-      isPrivate: false,
-      requiresApproval: false,
-      isDraft: false,
-      reviews: [],
-      reports: [],
-      collaborators: [],
-    });
+    addEvent(createdItem);
   } catch {
     // Non-fatal if local storage fails
   }
 
   try {
-    invalidateEvents();
+    const apiRow =
+      data && typeof data === 'object' && !Array.isArray(data)
+        ? ((data.event as Record<string, unknown> | undefined) ??
+          (data.data as Record<string, unknown> | undefined) ??
+          (data as Record<string, unknown>))
+        : null;
+    if (apiRow && (apiRow.id || apiRow.title)) {
+      setCacheEntry(`/api/events/${finalId}`, apiRow, TTL.MEDIUM);
+    }
+    prependCreatedEvent(createdItem);
   } catch {
-    // Non-fatal if cache invalidation fails
+    // Non-fatal if cache update fails
   }
 
   return {

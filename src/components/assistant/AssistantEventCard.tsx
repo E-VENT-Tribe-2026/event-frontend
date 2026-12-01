@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, MapPin, Users, Tag, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { AssistantEventItem } from '@/lib/assistantApi';
+import { assistantEventToItem, eventPagePath, type AssistantEventItem } from '@/lib/assistantApi';
 
 interface AssistantEventCardProps {
   event: AssistantEventItem;
@@ -43,7 +43,7 @@ export const AssistantEventCard: React.FC<AssistantEventCardProps> = ({ event, o
     if (onSelect) {
       onSelect(event);
     } else if (event.id) {
-      navigate(`/events/${event.id}`);
+      navigate(eventPagePath(event.id), { state: { event: assistantEventToItem(event) } });
     }
   };
 
@@ -125,7 +125,7 @@ export const AssistantEventCard: React.FC<AssistantEventCardProps> = ({ event, o
             if (onSelect) {
               onSelect(event);
             } else if (event.id) {
-              navigate(`/events/${event.id}`);
+              navigate(eventPagePath(event.id), { state: { event: assistantEventToItem(event) } });
             }
           }}
           className="inline-flex items-center gap-1.5 rounded-lg gradient-primary px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all hover:scale-[1.02] active:scale-[0.98]"

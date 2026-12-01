@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Sparkles,
   Send,
@@ -23,6 +23,8 @@ import {
   fetchAssistantHistory,
   startAssistantConversation,
   extractCardsFromReply,
+  assistantEventToItem,
+  eventPagePath,
   type AssistantChatMessage,
   type AssistantEventItem,
   type AssistantDraftEvent,
@@ -171,6 +173,7 @@ export function isHiddenAssistantRoute(pathname: string): boolean {
 
 export const AIAssistantWidget: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const token = getAuthToken();
   const reduceMotion = useReducedMotion();
 
@@ -237,7 +240,6 @@ export const AIAssistantWidget: React.FC = () => {
     if (!isOpen || isMinimized || !getAuthToken()) return;
     const requestId = ++historyRequest.current;
     const requestedAccountId = activeAccountId;
-    localEdits.current = false;
     setHistoryLoading(true);
     fetchAssistantHistory()
       .then((history) => {
@@ -408,6 +410,12 @@ export const AIAssistantWidget: React.FC = () => {
 
       setMessages((prev) => [...prev, assistantMsg]);
       lastFailedPromptRef.current = null;
+      if (parsed.eventDetail?.id && !parsed.draft) {
+        navigate(eventPagePath(parsed.eventDetail.id), {
+          state: { event: assistantEventToItem(parsed.eventDetail) },
+        });
+        setIsOpen(false);
+      }
     } catch (err: unknown) {
       let errorMsg = 'Failed to get a response from the AI assistant.';
       let status: number | undefined;
@@ -768,6 +776,7 @@ export const AIAssistantWidget: React.FC = () => {
                           <AssistantDraftCard
                             draft={msg.draft}
                             validationIssues={msg.validationIssues}
+                            onPublishSuccess={() => setIsOpen(false)}
                           />
                         </div>
                       )}

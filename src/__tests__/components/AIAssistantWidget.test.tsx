@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AIAssistantWidget from '@/components/assistant/AIAssistantWidget';
 import { AUTH_TOKEN_EVENT } from '@/lib/auth';
 import * as authModule from '@/lib/auth';
@@ -315,6 +315,34 @@ describe('AIAssistantWidget — Ticket #196', () => {
     expect(screen.getByText('Sky Lounge, Berlin')).toBeInTheDocument();
     expect(screen.getByText('$20')).toBeInTheDocument();
     expect(screen.getByText('80 spots')).toBeInTheDocument();
+  });
+
+  it('opens the event page when the assistant returns a single event', async () => {
+    vi.spyOn(assistantApiModule, 'sendAssistantChat').mockResolvedValue({
+      reply: 'I created this event for you.',
+      event: {
+        id: 'evt-go',
+        title: 'Jazz Night',
+        category: 'Music',
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/home']}>
+        <Routes>
+          <Route path="/home" element={<div>Home screen</div>} />
+          <Route path="/event/:id" element={<div data-testid="opened-event">Jazz Night page</div>} />
+        </Routes>
+        <AIAssistantWidget />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByTestId('ai-assistant-fab'));
+    await screen.findByTestId('ai-assistant-drawer');
+    fireEvent.change(screen.getByTestId('ai-chat-input'), { target: { value: 'Create a jazz night' } });
+    fireEvent.click(screen.getByTestId('ai-chat-send'));
+
+    expect(await screen.findByTestId('opened-event')).toBeInTheDocument();
   });
 
   it('renders rich draft event card with Open in Event Creator action', async () => {

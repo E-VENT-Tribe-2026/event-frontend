@@ -15,7 +15,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { publishDraftEvent, type AssistantDraftEvent } from '@/lib/assistantApi';
+import { assistantEventToItem, eventPagePath, publishDraftEvent, type AssistantDraftEvent } from '@/lib/assistantApi';
 
 interface AssistantDraftCardProps {
   draft: AssistantDraftEvent;
@@ -91,6 +91,23 @@ export const AssistantDraftCard: React.FC<AssistantDraftCardProps> = ({
         if (onPublishSuccess) {
           onPublishSuccess(res.eventId);
         }
+        navigate(eventPagePath(res.eventId), {
+          state: {
+            event: assistantEventToItem({
+              id: res.eventId,
+              title: draft.title || 'Event',
+              description: draft.description,
+              category: draft.category,
+              start_datetime: draft.start_datetime,
+              end_datetime: draft.end_datetime,
+              location_name: draft.location_name,
+              cost: draft.cost,
+              max_capacity: draft.max_capacity,
+              latitude: draft.latitude,
+              longitude: draft.longitude,
+            }),
+          },
+        });
       } else {
         setPublishError(res.error || 'Failed to publish event. Please try again.');
       }
@@ -104,7 +121,23 @@ export const AssistantDraftCard: React.FC<AssistantDraftCardProps> = ({
 
   const handleOpenPublishedEvent = () => {
     if (publishedEventId) {
-      navigate(`/events/${publishedEventId}`);
+      navigate(eventPagePath(publishedEventId), {
+        state: {
+          event: assistantEventToItem({
+            id: publishedEventId,
+            title: draft.title || 'Event',
+            description: draft.description,
+            category: draft.category,
+            start_datetime: draft.start_datetime,
+            end_datetime: draft.end_datetime,
+            location_name: draft.location_name,
+            cost: draft.cost,
+            max_capacity: draft.max_capacity,
+            latitude: draft.latitude,
+            longitude: draft.longitude,
+          }),
+        },
+      });
     }
   };
 

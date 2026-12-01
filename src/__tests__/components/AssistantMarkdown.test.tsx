@@ -38,7 +38,7 @@ describe('AssistantMarkdown', () => {
   });
 
   it('renders safe internal and external markdown links', () => {
-    const content = `Visit [Home](/home) or [Website](https://example.com).`;
+    const content = `Visit [Home](/home), [this event](/events/evt-9), or [Website](https://example.com).`;
     render(
       <BrowserRouter>
         <AssistantMarkdown content={content} />
@@ -47,6 +47,7 @@ describe('AssistantMarkdown', () => {
 
     const internalLink = screen.getByRole('link', { name: /home/i });
     expect(internalLink).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('link', { name: /this event/i })).toHaveAttribute('href', '/event/evt-9');
 
     const externalLink = screen.getByRole('link', { name: /website/i });
     expect(externalLink).toHaveAttribute('href', 'https://example.com');

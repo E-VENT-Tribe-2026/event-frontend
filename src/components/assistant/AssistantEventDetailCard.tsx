@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, MapPin, Users, Tag, ArrowRight, User as UserIcon, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import type { AssistantEventItem } from '@/lib/assistantApi';
+import { assistantEventToItem, eventPagePath, type AssistantEventItem } from '@/lib/assistantApi';
 import { getGeneratedAvatarUrl } from '@/lib/avatars';
 
 interface AssistantEventDetailCardProps {
@@ -44,7 +44,7 @@ export const AssistantEventDetailCard: React.FC<AssistantEventDetailCardProps> =
     if (onOpen) {
       onOpen(event);
     } else if (event.id) {
-      navigate(`/events/${event.id}`);
+      navigate(eventPagePath(event.id), { state: { event: assistantEventToItem(event) } });
     }
   };
 

@@ -91,7 +91,7 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
           <Routes>
             <Route path="/home" element={<AssistantEventCard event={mockEvent} />} />
             <Route
-              path="/events/:id"
+              path="/event/:id"
               element={<div data-testid="event-page-target">Event Page ID: evt-nav-103</div>}
             />
           </Routes>
@@ -128,7 +128,7 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
           <Routes>
             <Route path="/home" element={<AssistantEventDetailCard event={detailedEvent} />} />
             <Route
-              path="/events/:id"
+              path="/event/:id"
               element={<div data-testid="event-full-page">Full Event Details View</div>}
             />
           </Routes>
@@ -213,7 +213,7 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
           <Routes>
             <Route path="/home" element={<AssistantDraftCard draft={mockDraft} />} />
             <Route
-              path="/events/:id"
+              path="/event/:id"
               element={<div data-testid="new-event-view">Welcome to published-evt-555!</div>}
             />
           </Routes>
@@ -225,21 +225,8 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
 
       fireEvent.click(publishBtn);
 
-      // Verify API was called
       expect(publishSpy).toHaveBeenCalledWith(mockDraft);
 
-      // Success state rendered
-      const successBanner = await screen.findByTestId('publish-success-banner');
-      expect(successBanner).toBeInTheDocument();
-      expect(screen.getByText(/Event Published Successfully!/i)).toBeInTheDocument();
-
-      // "Open New Event" button appears
-      const openNewEventBtn = screen.getByTestId('open-new-event-btn');
-      expect(openNewEventBtn).toBeInTheDocument();
-      expect(openNewEventBtn).toHaveTextContent('Open New Event');
-
-      // Clicking Open New Event navigates to created event
-      fireEvent.click(openNewEventBtn);
       await waitFor(() => {
         expect(screen.getByTestId('new-event-view')).toBeInTheDocument();
       });
@@ -298,6 +285,10 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
 
       render(
         <MemoryRouter initialEntries={['/home']}>
+          <Routes>
+            <Route path="/home" element={<div>Home screen</div>} />
+            <Route path="/event/:id" element={<div data-testid="opened-event">Event page</div>} />
+          </Routes>
           <AIAssistantWidget />
         </MemoryRouter>
       );
@@ -311,7 +302,8 @@ describe('AI Frontend — Ticket #199: Slick AI Agent Chat UI Components', () =>
       fireEvent.change(input, { target: { value: 'Tell me more about the Sound Bath event' } });
       fireEvent.click(screen.getByTestId('ai-chat-send'));
 
-      // Single Event Detail card rendered
+      expect(await screen.findByTestId('opened-event')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('ai-assistant-fab'));
       const detailCard = await screen.findByTestId('assistant-event-detail-card-evt-spotlight-7');
       expect(detailCard).toBeInTheDocument();
       expect(screen.getByText('Full Moon Sound Bath')).toBeInTheDocument();
