@@ -247,7 +247,7 @@ export default function CreateEventPage() {
     }
   };
 
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = localDateTimeParts(new Date()).date;
 
   const minTime = form.date === todayIso
     ? (() => {

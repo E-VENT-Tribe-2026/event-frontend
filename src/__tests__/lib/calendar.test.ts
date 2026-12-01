@@ -39,7 +39,8 @@ describe('calendar helpers', () => {
     expect(url).toContain('text=Jazz+Night');
     expect(url).toContain('location=Paris');
     const { start, end } = eventDateRange(event);
-    expect(decodeURIComponent(url)).toContain(`${toUtcStamp(start)}/${toUtcStamp(end)}`);
+    expect(url).toContain(`dates=${toUtcStamp(start)}/${toUtcStamp(end)}`);
+    expect(url).not.toContain('%2F');
   });
 
   it('serializes an ICS event', () => {

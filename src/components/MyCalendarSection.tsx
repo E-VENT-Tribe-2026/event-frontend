@@ -76,7 +76,13 @@ export default function MyCalendarSection({ events, onOpenEvent }: MyCalendarSec
         </span>
       </button>
 
-      <Dialog open={calendarOpen} onOpenChange={setCalendarOpen}>
+      <Dialog
+        open={calendarOpen}
+        onOpenChange={(open) => {
+          setCalendarOpen(open);
+          if (!open) setDay(null);
+        }}
+      >
         <DialogContent
           className="max-w-sm rounded-3xl border-border bg-background p-5"
           data-testid="my-calendar-dialog"
@@ -103,47 +109,43 @@ export default function MyCalendarSection({ events, onOpenEvent }: MyCalendarSec
             showOutsideDays={false}
             className="mx-auto p-0"
           />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(day)} onOpenChange={(open) => { if (!open) setDay(null); }}>
-        <DialogContent
-          className="z-[60] max-w-sm rounded-3xl border-border bg-background p-5"
-          data-testid="my-calendar-day-events"
-        >
-          <DialogHeader>
-            <DialogTitle>{day ? formatDayHeading(day) : 'Events'}</DialogTitle>
-            <DialogDescription>
-              {dayEvents.length === 0
-                ? 'No events on this day.'
-                : `${dayEvents.length} event${dayEvents.length === 1 ? '' : 's'} to attend`}
-            </DialogDescription>
-          </DialogHeader>
-          {dayEvents.length > 0 ? (
-            <ul className="space-y-2">
-              {dayEvents.map((event) => (
-                <li key={event.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDay(null);
-                      setCalendarOpen(false);
-                      onOpenEvent(event.id);
-                    }}
-                    className="flex w-full items-center gap-3 rounded-xl bg-secondary/50 p-2.5 text-left transition-all hover:bg-secondary"
-                  >
-                    <img src={event.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-foreground">{event.title}</p>
-                      <p className="mt-0.5 text-[10px] text-muted-foreground">
-                        {event.time}
-                        {event.location ? ` · ${event.location}` : ''}
-                      </p>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {day ? (
+            <div className="space-y-3 border-t border-border pt-4" data-testid="my-calendar-day-events">
+              <div>
+                <p className="text-sm font-semibold text-foreground">{formatDayHeading(day)}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {dayEvents.length === 0
+                    ? 'No events on this day.'
+                    : `${dayEvents.length} event${dayEvents.length === 1 ? '' : 's'} to attend`}
+                </p>
+              </div>
+              {dayEvents.length > 0 ? (
+                <ul className="space-y-2">
+                  {dayEvents.map((event) => (
+                    <li key={event.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDay(null);
+                          setCalendarOpen(false);
+                          onOpenEvent(event.id);
+                        }}
+                        className="flex w-full items-center gap-3 rounded-xl bg-secondary/50 p-2.5 text-left transition-all hover:bg-secondary"
+                      >
+                        <img src={event.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold text-foreground">{event.title}</p>
+                          <p className="mt-0.5 text-[10px] text-muted-foreground">
+                            {event.time}
+                            {event.location ? ` · ${event.location}` : ''}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
         </DialogContent>
       </Dialog>

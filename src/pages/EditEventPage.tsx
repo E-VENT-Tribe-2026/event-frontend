@@ -24,6 +24,7 @@ import { formatPageTitle } from '@/lib/documentTitle';
 import { fetchAuthUserFromToken, sameAuthUserId } from '@/lib/authProfile';
 import { invalidateEvents } from '@/lib/queries';
 import { sanitizeText } from '@/lib/sanitize';
+import { localDateTimeParts } from '@/lib/eventTime';
 import { addMinutesHhmm, eventRangeFromTimes, formatEventDuration } from '@/lib/dateTimeField';
 
 type ApiEventRow = Record<string, unknown>;
@@ -201,7 +202,7 @@ export default function EditEventPage() {
     document.title = formatPageTitle(t ? `Edit: ${t}` : 'Edit event');
   }, [loadState, form.title]);
 
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = localDateTimeParts(new Date()).date;
 
   const minTime = form.date === todayIso
     ? (() => {

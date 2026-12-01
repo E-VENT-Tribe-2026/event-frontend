@@ -57,7 +57,7 @@ export default function DatePickerField({
             <span className="min-w-0 flex-1 truncate">{value ? formatIsoDateLabel(value) : placeholder}</span>
           </button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="z-[80] w-auto p-0" sideOffset={8}>
+        <PopoverContent align="start" className="z-[1400] w-auto p-0" sideOffset={8}>
           <Calendar
             mode="single"
             selected={selected}

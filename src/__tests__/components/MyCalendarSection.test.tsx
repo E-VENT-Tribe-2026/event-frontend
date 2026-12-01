@@ -45,6 +45,7 @@ describe('MyCalendarSection', () => {
 
     fireEvent.click(screen.getByRole('gridcell', { name: '15' }));
     const dayModal = screen.getByTestId('my-calendar-day-events');
+    expect(screen.getByTestId('my-calendar-dialog')).toBeInTheDocument();
     expect(within(dayModal).getByText('Night Market')).toBeInTheDocument();
 
     fireEvent.click(within(dayModal).getByRole('button', { name: /night market/i }));

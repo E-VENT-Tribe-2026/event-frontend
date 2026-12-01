@@ -30,11 +30,12 @@ export function googleCalendarUrl(event: EventItem): string {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: event.title || 'Event',
-    dates: `${toUtcStamp(start)}/${toUtcStamp(end)}`,
     details: event.description || '',
     location: event.location || '',
   });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  // Google Calendar rejects an encoded slash in `dates`.
+  const dates = `${toUtcStamp(start)}/${toUtcStamp(end)}`;
+  return `https://calendar.google.com/calendar/render?${params.toString()}&dates=${dates}`;
 }
 
 export function icsContent(event: EventItem): string {
